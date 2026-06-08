@@ -260,8 +260,8 @@ function validateBody(body) {
 // BUILD CUSTOM PROPERTIES
 // =========================================================
 
-function buildProperties({ name, phone, email, reference_file }) {
-  return [
+function buildProperties({ name, phone, email, type, metal, diamondType, budget, message, reference_file }) {
+  const properties = [
     {
       name: "Full Name",
       value: name,
@@ -274,11 +274,28 @@ function buildProperties({ name, phone, email, reference_file }) {
       name: "Email",
       value: email || "Not provided",
     },
-    {
-      name: "Reference File",
-      value: reference_file || "",
-    },
   ];
+
+  if (type) {
+    properties.push({ name: "Jewellery Type", value: type });
+  }
+  if (metal) {
+    properties.push({ name: "Metal", value: metal });
+  }
+  if (diamondType) {
+    properties.push({ name: "Stone Type", value: diamondType });
+  }
+  if (budget) {
+    properties.push({ name: "Budget", value: budget });
+  }
+  if (message) {
+    properties.push({ name: "Additional Notes", value: message });
+  }
+  if (reference_file) {
+    properties.push({ name: "Reference Image", value: reference_file });
+  }
+
+  return properties;
 }
 
 // =========================================================
@@ -390,8 +407,19 @@ app.post("/api/create-order", async (req, res) => {
   try {
     writeLog("ORDER_REQUEST", "Create order request received", req.body);
 
-    const { name, phone, email, reference_file, variant_id, quantity } =
-      req.body;
+    const {
+      name,
+      phone,
+      email,
+      reference_file,
+      variant_id,
+      quantity,
+      type,
+      metal,
+      diamondType,
+      budget,
+      message,
+    } = req.body;
 
     // =====================================================
     // VALIDATION
@@ -436,6 +464,11 @@ app.post("/api/create-order", async (req, res) => {
               name,
               phone,
               email,
+              type,
+              metal,
+              diamondType,
+              budget,
+              message,
               reference_file,
             }),
           },
@@ -533,8 +566,19 @@ app.post("/api/create-draft-order", async (req, res) => {
       req.body,
     );
 
-    const { name, phone, email, reference_file, variant_id, quantity } =
-      req.body;
+    const {
+      name,
+      phone,
+      email,
+      reference_file,
+      variant_id,
+      quantity,
+      type,
+      metal,
+      diamondType,
+      budget,
+      message,
+    } = req.body;
 
     // ===================================================
     // VALIDATION
@@ -579,6 +623,11 @@ app.post("/api/create-draft-order", async (req, res) => {
               name,
               phone,
               email,
+              type,
+              metal,
+              diamondType,
+              budget,
+              message,
               reference_file,
             }),
           },
@@ -612,6 +661,17 @@ app.post("/api/create-draft-order", async (req, res) => {
         phone: phone || undefined,
 
         note: "Custom design draft order",
+
+        note_attributes: [
+          {
+            name: "Handled By",
+            value: "",
+          },
+          {
+            name: "Order Type",
+            value: "Custom Draft Order",
+          },
+        ],
 
         tags: "custom-design,draft-order",
 
